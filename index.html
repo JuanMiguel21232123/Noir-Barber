@@ -1,53 +1,37 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta
-    name="description"
-    content="Reserva tu cita en NOIR Barber Studio. Elige tu servicio, barbero y horario."
-  >
+  <meta name="description" content="Book your appointment at NOIR Barber Studio. Choose your service, barber and time.">
   <meta name="theme-color" content="#111110">
-
-  <title>Reservas | NOIR Barber Studio</title>
-
+  <title>Book an Appointment | NOIR Barber Studio</title>
   <link rel="stylesheet" href="Styles/style.css">
+  <script src="Scripts/i18n.js" defer></script>
   <script src="Scripts/config.js" defer></script>
   <script src="Scripts/index.js" defer></script>
 </head>
 
 <body>
   <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="NOIR Barber Studio, inicio">
-      NOIR<span>.</span>
-    </a>
-
+    <a class="brand" href="#inicio" aria-label="NOIR Barber Studio">NOIR<span>.</span></a>
     <p class="brand-subtitle">BARBER STUDIO</p>
-
-    <nav class="main-nav" aria-label="Navegación principal">
-      <a href="#servicios">Servicios</a>
-      <a href="#reservar">Reservar</a>
-      <a href="#ubicacion">Ubicación</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#servicios" data-i18n="nav_services">Services</a>
+      <a href="#reservar" data-i18n="nav_book">Book</a>
+      <a href="#ubicacion" data-i18n="nav_location">Location</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Change language">ES</button>
     </nav>
   </header>
 
   <main>
     <section class="hero" id="inicio">
       <div class="hero-content">
-        <p class="eyebrow">ESTILO · PRECISIÓN · PERSONALIDAD</p>
-        <h1>Tu estilo.<br>Tu momento.</h1>
-
-        <p class="hero-description">
-          Una experiencia de barbería diseñada alrededor de ti.
-          Elige tu servicio, selecciona un horario y solicita tu cita.
-        </p>
-
-        <a class="button button-primary" href="#reservar">
-          Reservar una cita
-        </a>
+        <p class="eyebrow" data-i18n="hero_eyebrow">STYLE · PRECISION · PERSONALITY</p>
+        <h1 data-i18n-html="hero_title">Your style.<br>Your moment.</h1>
+        <p class="hero-description" data-i18n="hero_desc"></p>
+        <a class="button button-primary" href="#reservar" data-i18n="hero_cta">Book an appointment</a>
       </div>
-
       <div class="hero-decoration" aria-hidden="true">
         <span class="decoration-line"></span>
         <span class="decoration-text">NOIR BARBER STUDIO</span>
@@ -56,175 +40,116 @@
 
     <section class="section services-section" id="servicios">
       <div class="section-heading">
-        <p class="eyebrow">NUESTROS SERVICIOS</p>
-        <h2>El cuidado está en los detalles.</h2>
-        <p>
-          Consulta los servicios disponibles, sus precios y su duración
-          antes de solicitar tu cita.
-        </p>
+        <p class="eyebrow" data-i18n="svc_eyebrow">OUR SERVICES</p>
+        <h2 data-i18n="svc_title">Care is in the details.</h2>
+        <p data-i18n="svc_desc"></p>
       </div>
-
       <div id="services-list" class="services-grid">
-        <p class="loading-message">Cargando servicios...</p>
+        <p class="loading-message" data-i18n="loading_services">Loading services...</p>
       </div>
-
       <p id="services-error" class="notice" role="status"></p>
     </section>
 
     <section class="booking-section" id="reservar">
       <div class="booking-layout">
         <div class="booking-intro">
-          <p class="eyebrow">RESERVAS</p>
-          <h2>Reserva tu experiencia.</h2>
-
-          <p>
-            Completa los datos para solicitar tu cita. La solicitud
-            quedará pendiente hasta que el negocio la apruebe.
-          </p>
+          <p class="eyebrow" data-i18n="book_eyebrow">BOOKING</p>
+          <h2 data-i18n="book_title">Book your experience.</h2>
+          <p id="book-desc" data-i18n="book_desc_auto"></p>
 
           <div class="booking-note">
             <span class="note-marker" aria-hidden="true"></span>
             <div>
-              <h3>Confirmación de la cita</h3>
-              <p>
-                Enviar la solicitud no significa que la cita esté
-                confirmada. Los barberos comprobarán el horario y aceptarán el servicio
-                en cuanto puedan.
-              </p>
+              <h3 id="note-title" data-i18n="note_title_auto"></h3>
+              <p id="note-text" data-i18n="note_text_auto"></p>
             </div>
           </div>
 
           <div class="booking-detail">
-            <span class="detail-label">UBICACIÓN</span>
-            <p>Villamaría, Caldas, Colombia</p>
-            <small>Dirección exacta por configurar.</small>
+            <span class="detail-label" data-i18n="loc_label">LOCATION</span>
+            <p id="addr-text"></p>
           </div>
         </div>
 
         <div class="booking-card">
           <form id="booking-form">
             <div class="form-heading">
-              <p class="eyebrow">TU PRÓXIMA CITA</p>
-              <h3>Datos de la reserva</h3>
+              <p class="eyebrow" data-i18n="form_eyebrow">YOUR NEXT APPOINTMENT</p>
+              <h3 data-i18n="form_title">Booking details</h3>
             </div>
 
             <div class="form-field">
-              <label for="service">Servicio</label>
+              <label for="service" data-i18n="lbl_service">Service</label>
               <select id="service" name="service" required disabled>
-                <option value="">Cargando servicios...</option>
+                <option value="" data-i18n="loading">Loading...</option>
               </select>
               <p id="service-details" class="field-hint"></p>
             </div>
 
             <div class="form-field">
-              <label for="barber">Barbero</label>
+              <label for="barber" data-i18n="lbl_barber">Barber</label>
               <select id="barber" name="barber" required disabled>
-                <option value="">Cargando barberos...</option>
+                <option value="" data-i18n="loading">Loading...</option>
               </select>
             </div>
 
             <div class="form-field">
-              <label for="date">Fecha de la cita</label>
+              <label for="date" data-i18n="lbl_date">Appointment date</label>
               <input id="date" name="date" type="date" required>
             </div>
 
             <div class="form-field">
-              <label for="time">Hora de la cita</label>
+              <label for="time" data-i18n="lbl_time">Appointment time</label>
               <select id="time" name="time" required disabled>
-                <option value="">Primero selecciona servicio, barbero y fecha</option>
+                <option value="" data-i18n="opt_pick_first"></option>
               </select>
-              <p id="availability-hint" class="field-hint" aria-live="polite">
-                Selecciona un servicio, un barbero y una fecha para consultar los horarios.
-              </p>
+              <p id="availability-hint" class="field-hint" aria-live="polite" data-i18n="hint_pick"></p>
             </div>
 
             <div class="form-field">
-              <label for="customer-name">Nombre completo</label>
-              <input
-                id="customer-name"
-                name="customerName"
-                type="text"
-                autocomplete="name"
-                minlength="2"
-                maxlength="100"
-                placeholder="Tu nombre"
-                required
-              >
+              <label for="customer-name" data-i18n="lbl_name">Full name</label>
+              <input id="customer-name" name="customerName" type="text" autocomplete="name" minlength="2" maxlength="100" data-i18n-ph="ph_name" placeholder="Your name" required>
             </div>
 
             <div class="form-field">
-              <label for="customer-phone">Teléfono de contacto</label>
-              <input
-                id="customer-phone"
-                name="customerPhone"
-                type="tel"
-                autocomplete="tel"
-                minlength="7"
-                maxlength="25"
-                pattern="[+0-9 \(\)\.\-]{7,25}"
-                placeholder="Tu número de contacto"
-                required
-              >
+              <label for="customer-phone" data-i18n="lbl_phone">Phone number</label>
+              <input id="customer-phone" name="customerPhone" type="tel" autocomplete="tel" minlength="7" maxlength="25" pattern="[+0-9 \(\)\.\-]{7,25}" data-i18n-ph="ph_phone" placeholder="(555) 123-4567" required>
             </div>
+
+            <label class="consent">
+              <input id="sms-consent" name="sms" type="checkbox">
+              <span data-i18n="sms_consent"></span>
+            </label>
 
             <div class="booking-summary" aria-live="polite">
-              <div>
-                <span>Servicio</span>
-                <strong id="summary-service">Sin seleccionar</strong>
-              </div>
-              <div>
-                <span>Duración</span>
-                <strong id="summary-duration">—</strong>
-              </div>
-              <div>
-                <span>Precio</span>
-                <strong id="summary-price">—</strong>
-              </div>
+              <div><span data-i18n="sum_service">Service</span><strong id="summary-service" data-i18n="not_selected"></strong></div>
+              <div><span data-i18n="sum_duration">Duration</span><strong id="summary-duration">—</strong></div>
+              <div><span data-i18n="sum_price">Price</span><strong id="summary-price">—</strong></div>
             </div>
 
-            <button
-              id="submit-button"
-              class="button button-primary submit-button"
-              type="submit"
-              disabled
-            >
-              Solicitar reserva
-            </button>
-
-            <p
-              id="booking-message"
-              class="form-message"
-              role="status"
-              aria-live="polite"
-            ></p>
-
-            <p class="privacy-note">
-              Los datos proporcionados se utilizarán únicamente para gestionar tu solicitud de cita.
-            </p>
+            <button id="submit-button" class="button button-primary submit-button" type="submit" data-i18n="submit_auto" disabled>Book now</button>
+            <p id="booking-message" class="form-message" role="status" aria-live="polite"></p>
+            <div id="cal-link" class="cal-link"></div>
+            <p class="privacy-note" data-i18n="privacy"></p>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- Mis citas (solo aparece si el cliente reservó desde este navegador) -->
     <section class="section" id="mis-citas" hidden>
       <div class="section-heading">
-        <p class="eyebrow">TUS CITAS</p>
-        <h2>Mis citas.</h2>
+        <p class="eyebrow" data-i18n="mine_eyebrow">YOUR APPOINTMENTS</p>
+        <h2 data-i18n="mine_title">My appointments.</h2>
       </div>
       <div id="my-bookings-list" class="my-bookings"></div>
       <p id="my-message" class="form-message" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Sección Visítanos actualizada -->
     <section class="section location-section" id="ubicacion">
       <div class="section-heading">
-        <p class="eyebrow">VISÍTANOS</p>
-        <h2>Tu próxima cita te espera.</h2>
-        <p>
-          Un espacio pensado para quienes valoran el estilo,
-          los detalles y una buena experiencia.
-        </p>
+        <p class="eyebrow" data-i18n="visit_eyebrow">VISIT US</p>
+        <h2 data-i18n="visit_title">Your next appointment awaits.</h2>
+        <p data-i18n="visit_desc"></p>
       </div>
 
       <div class="location-panel">
@@ -236,19 +161,11 @@
         <div class="location-details">
           <div class="location-item">
             <span class="location-number">01</span>
-
             <div>
-              <h3>Encuéntranos</h3>
-              <p>Villamaría, Caldas, Colombia</p>
-
-              <a
-                class="location-link"
-                href="https://www.google.com/maps/search/?api=1&query=Villamar%C3%ADa%2C%20Caldas"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Abrir Google Maps
-                <span aria-hidden="true">↗</span>
+              <h3 data-i18n="find_title">Find us</h3>
+              <p id="addr-text-2"></p>
+              <a id="maps-link" class="location-link" href="#" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="directions">Get directions</span> <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -257,62 +174,41 @@
 
           <div class="location-item">
             <span class="location-number">02</span>
-
             <div>
-              <h3>Horario de atención</h3>
-              <p>Lunes a sábado</p>
-              <p class="location-highlight">8:00 a. m. – 8:00 p. m.</p>
+              <h3 data-i18n="hours_title">Opening hours</h3>
+              <p id="hours-text" class="location-highlight"></p>
             </div>
           </div>
 
-          <div class="location-divider"></div>
-
-          <div class="location-item">
-            <span class="location-number">03</span>
-
-            <div>
-              <h3>Hablemos</h3>
-              <p>¿Tienes alguna pregunta? Contáctanos por WhatsApp.</p>
-
-              <a
-                class="location-whatsapp"
-                href="https://wa.me/573001231234"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Contactar a NOIR Barber Studio por WhatsApp"
-              >
-                Contactar por WhatsApp
-                <span aria-hidden="true">↗</span>
-              </a>
+          <div id="sms-item">
+            <div class="location-divider"></div>
+            <div class="location-item">
+              <span class="location-number">03</span>
+              <div>
+                <h3 data-i18n="talk_title">Let's talk</h3>
+                <p data-i18n="talk_desc"></p>
+                <a id="sms-link" class="location-whatsapp" href="#">
+                  <span data-i18n="text_us">Text us</span> <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="location-footer">
           <span class="location-footer-line"></span>
-          <p>ESTILO · PRECISIÓN · PERSONALIDAD</p>
+          <p data-i18n="hero_eyebrow">STYLE · PRECISION · PERSONALITY</p>
           <span class="location-footer-line"></span>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Pie de página -->
   <footer class="site-footer">
-    <a href="index.html" class="brand footer-brand">
-      NOIR<span>.</span>
-    </a>
-
+    <a href="index.html" class="brand footer-brand">NOIR<span>.</span></a>
     <p>BARBER STUDIO</p>
-
-    <a href="admin.html" class="admin-link">
-      Acceso administrativo
-    </a>
-
-    <p class="copyright">
-      &copy; <span id="current-year"></span> NOIR Barber Studio.
-      Todos los derechos reservados.
-    </p>
+    <a href="admin.html" class="admin-link" data-i18n="footer_admin">Admin access</a>
+    <p class="copyright">&copy; <span id="current-year"></span> NOIR Barber Studio. <span data-i18n="rights">All rights reserved.</span></p>
   </footer>
 </body>
 </html>
