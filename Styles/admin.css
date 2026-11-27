@@ -1133,3 +1133,8 @@ tbody tr:hover {
     flex: 1;
   }
 }
+
+/* Exportar informe */
+.earnings-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.earnings-filters .filter-select { width: auto; min-width: 190px; }
+.earnings-filters .button { min-height: 46px; }

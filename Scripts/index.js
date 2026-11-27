@@ -6,7 +6,6 @@ const KEY = "noir_my_bookings";
 let services = [], barbersList = [];
 
 const msg = (x, state = "info") => { $("booking-message").textContent = x; $("booking-message").dataset.state = state; };
-const myMsg = (x, state = "info") => { $("my-message").textContent = x; $("my-message").dataset.state = state; };
 const hint = (x) => { $("availability-hint").textContent = x; };
 const fill = (id, items, placeholder, label) => {
   const el = $(id);
@@ -101,7 +100,6 @@ async function loadMine() {
       </div>
       <span class="my-status status-${esc(b.status)}">${esc(t("status_" + b.status))}</span>
       ${upcoming ? calHtml(b.service_name, b.starts_at, b.duration_min) : ""}
-      ${upcoming ? `<button class="button button-outline" type="button" data-cancel="${esc(b.id)}">${t("cancel")}</button>` : ""}
     </div>`;
   }).join("");
 }
@@ -147,20 +145,6 @@ $("services-list").addEventListener("click", (e) => {
   $("service").value = btn.dataset.id;
   loadSlots().then(syncButton);
   $("reservar").scrollIntoView();
-});
-
-$("my-bookings-list").addEventListener("click", async (e) => {
-  const btn = e.target.closest("button[data-cancel]");
-  if (!btn || !confirm(t("confirm_cancel"))) return;
-  btn.disabled = true;
-  try {
-    await api(`bookings/${btn.dataset.cancel}/cancel`, { method: "POST" });
-    myMsg(t("cancel_ok"), "success");
-  } catch {
-    myMsg(t("cancel_err"), "error");
-  }
-  await loadMine();
-  await loadSlots();
 });
 
 ["service", "barber", "date"].forEach((id) => $(id).addEventListener("change", loadSlots));

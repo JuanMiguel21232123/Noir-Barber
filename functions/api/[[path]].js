@@ -310,17 +310,6 @@ export async function onRequest(context) {
       return json(r.rows);
     }
 
-    if (method === "POST" && path.match(/^bookings\/[^/]+\/cancel$/)) {
-      const id = path.split("/")[1];
-      const r = await tursoOne(
-        env,
-        "UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status IN ('pending','approved') AND starts_at > datetime('now')",
-        [id]
-      );
-      if (r.affectedRowCount === 0) return bad("Couldn't cancel the appointment", 409);
-      return json({ ok: true });
-    }
-
     // ---------------- autenticación ----------------
 
     if (method === "POST" && path === "login") {

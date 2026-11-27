@@ -152,13 +152,17 @@ async function load() {
 }
 
 // Ganancias de las citas completadas: semana (desde el lunes), quincena (1-15 / 16-fin), mes y año
-function earnings() {
+function completedInPeriod() {
   const p = $("earnings-filter").value, n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
   const from =
     p === "week" ? new Date(y, m, d - ((n.getDay() + 6) % 7)) :
     p === "biweekly" ? new Date(y, m, d <= 15 ? 1 : 16) :
     p === "month" ? new Date(y, m, 1) : new Date(y, 0, 1);
-  const list = bookings.filter((b) => b.status === "completed" && new Date(b.starts_at) >= from);
+  return bookings.filter((b) => b.status === "completed" && new Date(b.starts_at) >= from);
+}
+
+function earnings() {
+  const list = completedInPeriod();
   const total = list.reduce((t, b) => t + b.price, 0);
   $("total-earnings").textContent = money(total);
   $("earnings-count").textContent = list.length;
@@ -173,6 +177,41 @@ function earnings() {
     .map(([k, v]) => `<li><span>${esc(k)}</span><span>${v.c} ${v.c === 1 ? "appointment" : "appointments"} · ${money(v.t)}</span></li>`).join("")
     || `<li><span>No completed appointments in this period.</span></li>`;
 }
+
+// ---------- exportar informe (CSV) ----------
+// Evita que Excel/Sheets interpreten texto del cliente como fórmula (=, +, -, @)
+function csvCell(v, kind = "text") {
+  if (typeof v === "number") return String(v);
+  let s = String(v ?? "");
+  if (kind === "phone") s = s.replace(/[^\d+() .\-]/g, "");
+  else if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+$("export-button").addEventListener("click", () => {
+  const list = completedInPeriod().sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  if (!list.length) return toast("No completed appointments to export in this period.");
+  const head = ["Date", "Time", "Client", "Phone", "Service", "Duration (min)", "Price (USD)"];
+  const rows = list.map((b) => {
+    const d = new Date(b.starts_at);
+    return [
+      [d.toLocaleDateString("en-CA", { timeZone: TZ })],
+      [d.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })],
+      [b.customer_name], [b.customer_phone, "phone"], [b.service_name], [b.duration_min], [b.price],
+    ];
+  });
+  const total = list.reduce((t, b) => t + b.price, 0);
+  const lines = [head.map((h) => csvCell(h)), ...rows.map((r) => r.map(([v, k]) => csvCell(v, k)))];
+  lines.push(["", "", "", "", "", "Total", total].map((v) => csvCell(v)));
+  const csv = "\ufeff" + lines.map((l) => l.join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `earnings-${$("earnings-filter").value}-${dayOf(Date.now())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Report downloaded.");
+});
 
 function smsLink(b) {
   let p = String(b.customer_phone).replace(/\D/g, "");
