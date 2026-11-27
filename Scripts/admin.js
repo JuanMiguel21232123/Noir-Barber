@@ -1,13 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // money y TZ vienen de config.js
-const LABELS = { pending: "Pendiente", approved: "Aprobada", completed: "Completada", rejected: "Rechazada", cancelled: "Cancelada" };
+const LABELS = { pending: "Pending", approved: "Approved", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled" };
 const ACTIONS = {
-  pending: [["approved", "Aprobar", "action-approve"], ["rejected", "Rechazar", "action-reject"]],
-  approved: [["completed", "Completar", "action-approve"], ["cancelled", "Cancelar", "action-reject"]],
+  pending: [["approved", "Approve", "action-approve"], ["rejected", "Reject", "action-reject"]],
+  approved: [["completed", "Complete", "action-approve"], ["cancelled", "Cancel", "action-reject"]],
 };
 const OVERDUE_ACTIONS = {
-  pending: [["completed", "Completar", "action-approve"], ["rejected", "Rechazar", "action-reject"]],
+  pending: [["completed", "Complete", "action-approve"], ["rejected", "Reject", "action-reject"]],
   approved: ACTIONS.approved,
 };
 let me = null, bookings = [];
@@ -50,7 +50,7 @@ function toast(t) {
 const setMsg = (el, t, state = "info") => { el.textContent = t; el.dataset.state = state; };
 
 // ---------- horario semanal (se reutiliza semana a semana) ----------
-const SCHEDULE_DAYS = [[1, "Lunes"], [2, "Martes"], [3, "Miércoles"], [4, "Jueves"], [5, "Viernes"], [6, "Sábado"], [0, "Domingo"]];
+const SCHEDULE_DAYS = [[1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"], [5, "Friday"], [6, "Saturday"], [0, "Sunday"]];
 
 function scheduleRow(dow, label, day) {
   const open = day ? day.open : "08:00", close = day ? day.close : "20:00";
@@ -61,7 +61,7 @@ function scheduleRow(dow, label, day) {
     </label>
     <div class="schedule-times">
       <input type="time" class="schedule-open" value="${open}" ${day ? "" : "disabled"}>
-      <span class="schedule-sep">a</span>
+      <span class="schedule-sep">to</span>
       <input type="time" class="schedule-close" value="${close}" ${day ? "" : "disabled"}>
     </div>
   </div>`;
@@ -72,13 +72,13 @@ function renderSchedule(schedule) {
 }
 
 async function loadSchedule() {
-  setMsg($("schedule-message"), "Cargando horario...");
+  setMsg($("schedule-message"), "Loading schedule...");
   try {
     const { schedule } = await api("admin/schedule");
     renderSchedule(schedule);
     setMsg($("schedule-message"), "");
   } catch {
-    setMsg($("schedule-message"), "No se pudo cargar tu horario.", "error");
+    setMsg($("schedule-message"), "Couldn't load your schedule.", "error");
   }
 }
 
@@ -99,26 +99,26 @@ $("schedule-save-button").addEventListener("click", async () => {
     if (!open || !close || open >= close) valid = false;
     schedule[dow] = { open, close };
   });
-  if (!valid) return setMsg($("schedule-message"), "Revisa que la hora de apertura sea antes que la de cierre en cada día.", "error");
+  if (!valid) return setMsg($("schedule-message"), "Make sure the opening time is before the closing time on each day.", "error");
   const btn = $("schedule-save-button");
   btn.disabled = true;
   try {
     await api("admin/schedule", { method: "PATCH", body: { schedule } });
-    setMsg($("schedule-message"), "Horario guardado. Se repetirá cada semana.", "success");
-    toast("Horario actualizado.");
+    setMsg($("schedule-message"), "Schedule saved. It will repeat every week.", "success");
+    toast("Schedule updated.");
   } catch {
-    setMsg($("schedule-message"), "No se pudo guardar el horario.", "error");
+    setMsg($("schedule-message"), "Couldn't save the schedule.", "error");
   }
   btn.disabled = false;
 });
 
 function paintAccepting() {
   const on = me.accepting;
-  $("accepting-title").textContent = on ? "Recibiendo reservas" : "Reservas pausadas";
+  $("accepting-title").textContent = on ? "Accepting bookings" : "Bookings paused";
   $("accepting-text").textContent = on
-    ? "Los clientes pueden reservar contigo."
-    : "Los clientes no te ven al reservar. Tus citas actuales no cambian.";
-  $("accepting-button").textContent = on ? "Pausar reservas" : "Reactivar reservas";
+    ? "Clients can book with you."
+    : "Clients can't see you when booking. Your current appointments don't change.";
+  $("accepting-button").textContent = on ? "Pause bookings" : "Resume bookings";
   $("availability-panel").dataset.state = on ? "on" : "off";
 }
 
@@ -128,8 +128,8 @@ async function enter(barber) {
   $("login-view").hidden = true;
   $("dashboard-view").hidden = false;
   $("earnings-section").hidden = false;
-  $("welcome-name").innerHTML = `Hola, ${esc(me.name)}<span>.</span>`;
-  $("user-role-label").textContent = "BARBERO";
+  $("welcome-name").innerHTML = `Hello, ${esc(me.name)}<span>.</span>`;
+  $("user-role-label").textContent = "BARBER";
   paintAccepting();
   setTab("resumen");
   await load();
@@ -144,10 +144,10 @@ async function load() {
     bookings = await api("admin/bookings");
   } catch {
     $("loading-state").hidden = true;
-    return setMsg($("dashboard-message"), "No se pudieron cargar las citas.", "error");
+    return setMsg($("dashboard-message"), "Couldn't load appointments.", "error");
   }
   setMsg($("dashboard-message"), "");
-  $("last-updated").textContent = "Actualizado " + new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+  $("last-updated").textContent = "Updated " + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
   render();
 }
 
@@ -165,41 +165,41 @@ function earnings() {
   $("earnings-avg").textContent = money(list.length ? Math.round(total / list.length) : 0);
   const by = {};
   list.forEach((b) => {
-    const k = b.service_name || "Otro";
+    const k = b.service_name || "Other";
     by[k] = by[k] || { c: 0, t: 0 };
     by[k].c++; by[k].t += b.price;
   });
   $("earnings-services").innerHTML = Object.entries(by).sort((a, b) => b[1].t - a[1].t)
-    .map(([k, v]) => `<li><span>${esc(k)}</span><span>${v.c} ${v.c === 1 ? "cita" : "citas"} · ${money(v.t)}</span></li>`).join("")
-    || `<li><span>Sin citas completadas en este periodo.</span></li>`;
+    .map(([k, v]) => `<li><span>${esc(k)}</span><span>${v.c} ${v.c === 1 ? "appointment" : "appointments"} · ${money(v.t)}</span></li>`).join("")
+    || `<li><span>No completed appointments in this period.</span></li>`;
 }
 
-function waLink(b) {
+function smsLink(b) {
   let p = String(b.customer_phone).replace(/\D/g, "");
-  if (p.length === 10) p = "57" + p;
+  if (p.length === 10) p = "1" + p;
   const d = new Date(b.starts_at);
-  const when = `${d.toLocaleDateString("es-CO", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" })} a las ${d.toLocaleTimeString("es-CO", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })}`;
-  const svc = b.service_name || "tu servicio", n = String(b.customer_name).split(" ")[0];
+  const when = `${d.toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" })} at ${d.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })}`;
+  const svc = b.service_name || "your service", n = String(b.customer_name).split(" ")[0], biz = BUSINESS.name;
   const t = {
-    pending: `Hola ${n}, recibimos tu solicitud de ${svc} para el ${when}. En breve te confirmamos.`,
-    approved: `Hola ${n}, tu cita de ${svc} el ${when} fue aprobada. ¡Te esperamos en NOIR Barber Studio!`,
-    rejected: `Hola ${n}, lamentablemente no podemos atender tu cita de ${svc} el ${when}. ¿Te ayudamos a elegir otro horario?`,
-    cancelled: `Hola ${n}, tu cita de ${svc} el ${when} fue cancelada. Si quieres reagendar, escríbenos.`,
-    completed: `Hola ${n}, gracias por visitarnos en NOIR Barber Studio. ¡Esperamos verte pronto!`,
+    pending: `Hi ${n}, we received your request for ${svc} on ${when}. We'll confirm shortly. — ${biz}`,
+    approved: `Hi ${n}, your ${svc} on ${when} is confirmed. See you at ${biz}!`,
+    rejected: `Hi ${n}, unfortunately we can't take your ${svc} on ${when}. Want help picking another time? — ${biz}`,
+    cancelled: `Hi ${n}, your ${svc} on ${when} was cancelled. Text us if you'd like to reschedule. — ${biz}`,
+    completed: `Hi ${n}, thanks for visiting ${biz}. See you soon!`,
   }[b.status];
-  return `https://wa.me/${p}?text=${encodeURIComponent(t)}`;
+  return `sms:+${p}?&body=${encodeURIComponent(t)}`;
 }
 
 function row(b) {
   const d = new Date(b.starts_at), tz = { timeZone: TZ }, late = isOverdue(b);
   const buttons = ((late ? OVERDUE_ACTIONS : ACTIONS)[b.status] || []).map(([s, l, c]) => `<button class="action-button ${c}" data-id="${b.id}" data-status="${s}">${l}</button>`).join("");
-  const wa = `<a class="action-button action-whatsapp" href="${waLink(b)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
+  const wa = `<a class="action-button action-whatsapp" href="${smsLink(b)}">Text</a>`;
   return `<tr${late ? ' class="row-overdue"' : ""}>
-    <td class="booking-date"><strong>${d.toLocaleDateString("es-CO", { ...tz, day: "2-digit", month: "short", year: "numeric" })}</strong><span>${d.toLocaleTimeString("es-CO", { ...tz, hour: "numeric", minute: "2-digit", hour12: true })}</span></td>
+    <td class="booking-date"><strong>${d.toLocaleDateString("en-US", { ...tz, day: "2-digit", month: "short", year: "numeric" })}</strong><span>${d.toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit", hour12: true })}</span></td>
     <td class="customer-cell"><strong>${esc(b.customer_name)}</strong><span>${esc(b.customer_phone)}</span></td>
     <td class="service-cell"><strong>${esc(b.service_name)}</strong><span>${money(b.price)} · ${b.duration_min} min</span></td>
     <td class="barber-cell hide-mobile">${esc(me.name)}</td>
-    <td><span class="status-badge status-${b.status}">${LABELS[b.status]}</span>${late ? '<span class="overdue-tag">Vencida</span>' : ""}</td>
+    <td><span class="status-badge status-${b.status}">${LABELS[b.status]}</span>${late ? '<span class="overdue-tag">Overdue</span>' : ""}</td>
     <td class="actions-cell"><div class="action-group">${buttons}${wa}</div></td>
   </tr>`;
 }
@@ -218,7 +218,7 @@ function render() {
 
   const od = bookings.filter(isOverdue).length;
   $("overdue-alert").hidden = !od;
-  $("overdue-text").textContent = `⚠ ${od} ${od === 1 ? "cita ya pasó y sigue abierta" : "citas ya pasaron y siguen abiertas"}. Ciérralas como completadas, rechazadas o canceladas.`;
+  $("overdue-text").textContent = `⚠ ${od} ${od === 1 ? "appointment has passed and is still open" : "appointments have passed and are still open"}. Close them as completed, rejected or cancelled.`;
 
   const q = $("search-bookings").value.trim().toLowerCase(), st = $("status-filter").value, df = $("date-filter").value;
   const rows = bookings.filter((b) =>
@@ -237,10 +237,10 @@ $("bookings-body").addEventListener("click", async (e) => {
   btn.disabled = true;
   try {
     await api(`admin/bookings/${btn.dataset.id}`, { method: "PATCH", body: { status: btn.dataset.status } });
-    toast("Cita actualizada.");
+    toast("Appointment updated.");
     load();
   } catch {
-    toast("No se pudo actualizar la cita.");
+    toast("Couldn't update the appointment.");
     btn.disabled = false;
   }
 });
@@ -252,9 +252,9 @@ $("accepting-button").addEventListener("click", async () => {
     const data = await api("admin/accepting", { method: "PATCH", body: { accepting: next } });
     me.accepting = data.accepting;
     paintAccepting();
-    toast(next ? "Reservas reactivadas." : "Reservas pausadas.");
+    toast(next ? "Bookings resumed." : "Bookings paused.");
   } catch {
-    toast("No se pudo cambiar la disponibilidad.");
+    toast("Couldn't change availability.");
   }
   btn.disabled = false;
 });
@@ -270,7 +270,7 @@ $("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = $("login-button"), m = $("login-message");
   btn.disabled = true;
-  setMsg(m, "Verificando...");
+  setMsg(m, "Verifying...");
   try {
     const barber = await api("login", {
       method: "POST",
@@ -280,7 +280,7 @@ $("login-form").addEventListener("submit", async (e) => {
     $("password").value = "";
     setMsg(m, "");
   } catch (err) {
-    setMsg(m, err.message || "No se pudo iniciar sesión.", "error");
+    setMsg(m, err.message || "Couldn't sign in.", "error");
   }
   btn.disabled = false;
 });

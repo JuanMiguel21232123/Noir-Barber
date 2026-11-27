@@ -63,7 +63,7 @@ async function tursoRun(env, statements) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error("Error de Turso: " + JSON.stringify(data));
+  if (!res.ok) throw new Error("Turso error: " + JSON.stringify(data));
 
   return data.results.filter((r) => r.type !== "close" || r.response).map((r) => {
     if (r.type === "error") throw new Error("Turso SQL error: " + (r.error?.message || JSON.stringify(r.error)));
@@ -237,7 +237,7 @@ export async function onRequest(context) {
 
     if (method === "GET" && path === "slots") {
       const barber = url.searchParams.get("barber"), day = url.searchParams.get("day");
-      if (!barber || !day) return bad("Falta barber o day");
+      if (!barber || !day) return bad("Missing barber or day");
       const [from, to] = dayBoundsBogota(day);
       const r = await tursoOne(
         env,
@@ -250,27 +250,27 @@ export async function onRequest(context) {
     if (method === "POST" && path === "bookings") {
       const b = await request.json().catch(() => ({}));
       const { barber, service, start, name, phone } = b;
-      if (!barber || !service || !start || !name || !phone) return bad("Faltan datos de la reserva");
+      if (!barber || !service || !start || !name || !phone) return bad("Missing booking details");
 
       const svcRes = await tursoOne(env, "SELECT * FROM services WHERE id = ? AND active = 1", [service]);
       const svc = svcRes.rows[0];
-      if (!svc) return bad("Servicio no válido");
+      if (!svc) return bad("Invalid service");
 
       const startsAt = new Date(start);
-      if (isNaN(startsAt.getTime()) || startsAt.getTime() <= Date.now()) return bad("Horario no válido");
+      if (isNaN(startsAt.getTime()) || startsAt.getTime() <= Date.now()) return bad("Invalid time");
       const endsAt = new Date(startsAt.getTime() + svc.duration_min * 60000);
 
       const barberRowSched = await tursoOne(env, "SELECT schedule FROM barbers WHERE id = ? AND active = 1", [barber]);
-      if (!barberRowSched.rows[0]) return bad("Barbero no válido");
+      if (!barberRowSched.rows[0]) return bad("Invalid barber");
       const schedule = parseSchedule(barberRowSched.rows[0].schedule);
       const { dow, minutes } = bogotaParts(startsAt);
       const day = schedule[String(dow)];
-      if (!day) return bad("Este barbero no atiende ese día.", 409);
+      if (!day) return bad("This barber doesn't work that day.", 409);
       const [openH, openM] = day.open.split(":").map(Number);
       const [closeH, closeM] = day.close.split(":").map(Number);
       const openMin = openH * 60 + openM, closeMin = closeH * 60 + closeM;
       if (minutes < openMin || minutes + svc.duration_min > closeMin) {
-        return bad("Ese horario está fuera del horario de atención del barbero.", 409);
+        return bad("That time is outside the barber's working hours.", 409);
       }
 
       const id = crypto.randomUUID();
@@ -290,8 +290,8 @@ export async function onRequest(context) {
       );
       if (r.affectedRowCount === 0) {
         const barberRow = await tursoOne(env, "SELECT accepting FROM barbers WHERE id = ? AND active = 1", [barber]);
-        if (!barberRow.rows[0] || !barberRow.rows[0].accepting) return bad("closed: barbero no disponible", 409);
-        return bad("taken: horario ya tomado", 409);
+        if (!barberRow.rows[0] || !barberRow.rows[0].accepting) return bad("closed: barber unavailable", 409);
+        return bad("taken: time slot already booked", 409);
       }
       return json({ id });
     }
@@ -317,7 +317,7 @@ export async function onRequest(context) {
         "UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status IN ('pending','approved') AND starts_at > datetime('now')",
         [id]
       );
-      if (r.affectedRowCount === 0) return bad("No se pudo cancelar la cita", 409);
+      if (r.affectedRowCount === 0) return bad("Couldn't cancel the appointment", 409);
       return json({ ok: true });
     }
 
@@ -325,11 +325,11 @@ export async function onRequest(context) {
 
     if (method === "POST" && path === "login") {
       const { username, password } = await request.json().catch(() => ({}));
-      if (!username || !password) return bad("Usuario o contraseña faltante");
+      if (!username || !password) return bad("Missing username or password");
       const r = await tursoOne(env, "SELECT * FROM barbers WHERE username = ? AND active = 1", [String(username).toLowerCase()]);
       const barber = r.rows[0];
       const ok = barber && (await verifyPassword(password, barber.pass_hash));
-      if (!ok) return bad("Usuario o contraseña incorrectos.", 401);
+      if (!ok) return bad("Incorrect username or password.", 401);
       const token = await signJWT({ sub: barber.id }, env.JWT_SECRET, SESSION_SECONDS);
       return json(
         { id: barber.id, name: barber.name, accepting: !!barber.accepting },
@@ -343,7 +343,7 @@ export async function onRequest(context) {
 
     if (method === "GET" && path === "session") {
       const barber = await getSessionBarber(request, env);
-      if (!barber) return bad("No autenticado", 401);
+      if (!barber) return bad("Not authenticated", 401);
       return json({ id: barber.id, name: barber.name, accepting: !!barber.accepting });
     }
 
@@ -351,7 +351,7 @@ export async function onRequest(context) {
 
     if (path.startsWith("admin/")) {
       const barber = await getSessionBarber(request, env);
-      if (!barber) return bad("No autenticado", 401);
+      if (!barber) return bad("Not authenticated", 401);
 
       if (method === "GET" && path === "admin/bookings") {
         const r = await tursoOne(
@@ -367,16 +367,16 @@ export async function onRequest(context) {
       if (method === "PATCH" && path.match(/^admin\/bookings\/[^/]+$/)) {
         const id = path.split("/")[2];
         const { status } = await request.json().catch(() => ({}));
-        if (!["pending", "approved", "completed", "rejected", "cancelled"].includes(status)) return bad("Estado no válido");
+        if (!["pending", "approved", "completed", "rejected", "cancelled"].includes(status)) return bad("Invalid status");
         const r = await tursoOne(env, "UPDATE bookings SET status = ? WHERE id = ? AND barber_id = ?", [status, id, barber.id]);
-        if (r.affectedRowCount === 0) return bad("No se pudo actualizar la cita", 404);
+        if (r.affectedRowCount === 0) return bad("Couldn't update the appointment", 404);
         return json({ ok: true });
       }
 
       if (method === "PATCH" && path === "admin/accepting") {
         const { accepting } = await request.json().catch(() => ({}));
         const r = await tursoOne(env, "UPDATE barbers SET accepting = ? WHERE id = ?", [accepting ? 1 : 0, barber.id]);
-        if (r.affectedRowCount === 0) return bad("No se pudo actualizar", 404);
+        if (r.affectedRowCount === 0) return bad("Couldn't update", 404);
         return json({ accepting: !!accepting });
       }
 
@@ -388,16 +388,16 @@ export async function onRequest(context) {
       if (method === "PATCH" && path === "admin/schedule") {
         const { schedule } = await request.json().catch(() => ({}));
         const valid = validateSchedule(schedule);
-        if (!valid) return bad("Horario no válido. Revisa que la hora de apertura sea antes que la de cierre.");
+        if (!valid) return bad("Invalid schedule. Make sure the opening time is before the closing time.");
         const r = await tursoOne(env, "UPDATE barbers SET schedule = ? WHERE id = ?", [JSON.stringify(valid), barber.id]);
-        if (r.affectedRowCount === 0) return bad("No se pudo actualizar", 404);
+        if (r.affectedRowCount === 0) return bad("Couldn't update", 404);
         return json({ schedule: valid });
       }
     }
 
-    return bad("No encontrado", 404);
+    return bad("Not found", 404);
   } catch (err) {
     console.error(err);
-    return bad("Error del servidor: " + err.message, 500);
+    return bad("Server error: " + err.message, 500);
   }
 }

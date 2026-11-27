@@ -10,7 +10,7 @@ async function api(path, opts = {}) {
   let data = null;
   try { data = await res.json(); } catch {}
   if (!res.ok) {
-    const err = new Error((data && data.error) || "Error de red");
+    const err = new Error((data && data.error) || "Network error");
     err.status = res.status;
     throw err;
   }

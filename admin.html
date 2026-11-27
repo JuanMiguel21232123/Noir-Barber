@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111110">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Panel administrativo de NOIR Barber Studio.">
-  <title>Administración | NOIR Barber Studio</title>
+  <meta name="description" content="NOIR Barber Studio admin panel.">
+  <title>Admin | NOIR Barber Studio</title>
   <link rel="stylesheet" href="Styles/admin.css">
   <script src="Scripts/config.js" defer></script>
   <script src="Scripts/admin.js" defer></script>
@@ -14,16 +14,16 @@
 <body>
   <div class="app-shell">
     <header class="admin-header">
-      <a class="brand" href="index.html" aria-label="Volver a NOIR">
+      <a class="brand" href="index.html" aria-label="Back to NOIR">
         NOIR<span>.</span>
       </a>
 
       <div class="header-right">
         <span class="admin-label">
           <span class="status-dot"></span>
-          <span id="user-role-label">PANEL ADMINISTRATIVO</span>
+          <span id="user-role-label">ADMIN PANEL</span>
         </span>
-        <a class="public-link" href="index.html">Ver página pública</a>
+        <a class="public-link" href="index.html">View public page</a>
       </div>
     </header>
 
@@ -34,22 +34,22 @@
           <span>N.</span>
         </div>
         <div class="login-card">
-          <p class="eyebrow">ACCESO RESTRINGIDO</p>
-          <h1>Bienvenido<span>.</span></h1>
-          <p class="muted-text">Inicia sesión para gestionar las reservas de NOIR Barber Studio.</p>
+          <p class="eyebrow">RESTRICTED ACCESS</p>
+          <h1>Welcome<span>.</span></h1>
+          <p class="muted-text">Sign in to manage NOIR Barber Studio bookings.</p>
           <form id="login-form">
             <div class="form-field">
-              <label for="username">Usuario</label>
-              <input id="username" name="username" type="text" autocomplete="username" placeholder="Tu usuario" maxlength="100" required>
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" autocomplete="username" placeholder="Your username" maxlength="100" required>
             </div>
             <div class="form-field">
-              <label for="password">Contraseña</label>
-              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Introduce tu contraseña" maxlength="1024" required>
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" maxlength="1024" required>
             </div>
-            <button id="login-button" class="button button-primary full-width" type="submit">Iniciar sesión</button>
+            <button id="login-button" class="button button-primary full-width" type="submit">Sign in</button>
             <p id="login-message" class="message" role="status" aria-live="polite"></p>
           </form>
-          <p class="login-footer">Acceso exclusivo para el personal autorizado.</p>
+          <p class="login-footer">Authorized staff only.</p>
         </div>
       </section>
 
@@ -57,64 +57,64 @@
       <section id="dashboard-view" class="dashboard" hidden>
         <div class="welcome-row">
           <div class="welcome-text">
-            <p class="eyebrow">CENTRO DE CONTROL</p>
-            <h1 id="welcome-name">Reservas<span>.</span></h1>
-            <p class="muted-text" id="welcome-subtitle">Administra las citas de tu barbería desde un solo lugar.</p>
+            <p class="eyebrow">CONTROL CENTER</p>
+            <h1 id="welcome-name">Bookings<span>.</span></h1>
+            <p class="muted-text" id="welcome-subtitle">Manage your barbershop's appointments in one place.</p>
           </div>
           <div class="dashboard-actions">
-            <button id="refresh-button" class="button button-secondary" type="button">Actualizar</button>
-            <button id="logout-button" class="button button-outline" type="button">Cerrar sesión</button>
+            <button id="refresh-button" class="button button-secondary" type="button">Refresh</button>
+            <button id="logout-button" class="button button-outline" type="button">Sign out</button>
           </div>
         </div>
 
         <!-- NAVEGACIÓN POR CATEGORÍAS -->
-        <nav class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+        <nav class="admin-tabs" role="tablist" aria-label="Panel sections">
           <button class="tab-button" type="button" role="tab" data-tab="resumen" aria-selected="true">
-            Resumen
+            Overview
           </button>
           <button class="tab-button" type="button" role="tab" data-tab="citas" aria-selected="false">
-            Citas
+            Appointments
             <span id="tab-citas-badge" class="tab-badge" hidden>0</span>
           </button>
           <button class="tab-button" type="button" role="tab" data-tab="disponibilidad" aria-selected="false">
-            Disponibilidad
+            Availability
           </button>
           <button class="tab-button" type="button" role="tab" data-tab="horarios" aria-selected="false">
-            Horarios
+            Hours
           </button>
           <button class="tab-button" type="button" role="tab" data-tab="finanzas" aria-selected="false">
-            Finanzas
+            Finance
           </button>
         </nav>
 
         <!-- RESUMEN: indicadores globales + alerta de vencidas -->
         <div class="tab-panel" data-tab-panel="resumen">
-          <div id="admin-stats" class="stats-grid" aria-label="Resumen de reservas">
+          <div id="admin-stats" class="stats-grid" aria-label="Bookings summary">
             <article class="stat-card">
               <span class="stat-label">Total</span>
               <strong id="stat-total">0</strong>
-              <span class="stat-caption">Reservas registradas</span>
+              <span class="stat-caption">Bookings recorded</span>
             </article>
             <article class="stat-card stat-pending">
-              <span class="stat-label">Pendientes</span>
+              <span class="stat-label">Pending</span>
               <strong id="stat-pending">0</strong>
-              <span class="stat-caption">Esperan aprobación</span>
+              <span class="stat-caption">Awaiting approval</span>
             </article>
             <article class="stat-card stat-approved">
-              <span class="stat-label">Aprobadas</span>
+              <span class="stat-label">Approved</span>
               <strong id="stat-approved">0</strong>
-              <span class="stat-caption">Citas aceptadas</span>
+              <span class="stat-caption">Accepted appointments</span>
             </article>
             <article class="stat-card">
-              <span class="stat-label">Cerradas</span>
+              <span class="stat-label">Closed</span>
               <strong id="stat-closed">0</strong>
-              <span class="stat-caption">Rechazadas o canceladas</span>
+              <span class="stat-caption">Rejected or cancelled</span>
             </article>
           </div>
 
           <div id="overdue-alert" class="overdue-alert" hidden>
             <span id="overdue-text"></span>
-            <button id="overdue-view" class="button button-outline" type="button">Ver</button>
+            <button id="overdue-view" class="button button-outline" type="button">View</button>
           </div>
         </div>
 
@@ -123,36 +123,36 @@
           <section class="bookings-panel">
             <div class="panel-heading">
               <div class="heading-content">
-                <p class="eyebrow">GESTIÓN DE CITAS</p>
-                <h2 id="bookings-title">Todas las reservas</h2>
+                <p class="eyebrow">APPOINTMENT MANAGEMENT</p>
+                <h2 id="bookings-title">All bookings</h2>
               </div>
-              <span id="last-updated" class="last-updated">Aún no actualizado</span>
+              <span id="last-updated" class="last-updated">Not updated yet</span>
             </div>
 
             <div class="toolbar">
               <div class="form-field search-field">
-                <label for="search-bookings">Buscar</label>
-                <input id="search-bookings" type="search" placeholder="Cliente, teléfono, servicio o barbero">
+                <label for="search-bookings">Search</label>
+                <input id="search-bookings" type="search" placeholder="Client, phone, service or barber">
               </div>
               <div class="form-field filter-field">
-                <label for="status-filter">Estado</label>
+                <label for="status-filter">Status</label>
                 <select id="status-filter">
-                  <option value="all">Todos los estados</option>
-                  <option value="pending">Pendientes</option>
-                  <option value="approved">Aprobadas</option>
-                  <option value="completed">Completadas</option>
-                  <option value="rejected">Rechazadas</option>
-                  <option value="cancelled">Canceladas</option>
-                  <option value="overdue">Vencidas sin cerrar</option>
+                  <option value="all">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="completed">Completed</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="overdue">Overdue, not closed</option>
                 </select>
               </div>
               <div class="form-field filter-field">
-                <label for="date-filter">Fecha</label>
+                <label for="date-filter">Date</label>
                 <select id="date-filter">
-                  <option value="all">Todas las fechas</option>
-                  <option value="today">Hoy</option>
-                  <option value="tomorrow">Mañana</option>
-                  <option value="week">Esta semana</option>
+                  <option value="all">All dates</option>
+                  <option value="today">Today</option>
+                  <option value="tomorrow">Tomorrow</option>
+                  <option value="week">This week</option>
                 </select>
               </div>
             </div>
@@ -161,30 +161,30 @@
 
             <div id="loading-state" class="empty-state">
               <span class="loading-spinner" aria-hidden="true"></span>
-              <p>Cargando reservas...</p>
+              <p>Loading bookings...</p>
             </div>
 
             <div id="empty-state" class="empty-state" hidden>
-              <h3>No hay reservas para mostrar</h3>
-              <p>Prueba con otro filtro o actualiza la información.</p>
+              <h3>No bookings to show</h3>
+              <p>Try another filter or refresh.</p>
             </div>
 
             <div id="bookings-table-wrap" class="table-wrap" hidden>
               <table>
                 <thead>
                   <tr>
-                    <th>Cita</th>
-                    <th>Cliente</th>
-                    <th>Servicio</th>
-                    <th class="hide-mobile">Barbero</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    <th>Appointment</th>
+                    <th>Client</th>
+                    <th>Service</th>
+                    <th class="hide-mobile">Barber</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="bookings-body"></tbody>
               </table>
             </div>
-            <p class="table-note">Los cambios de estado se guardan en el servidor.</p>
+            <p class="table-note">Status changes are saved on the server.</p>
           </section>
         </div>
 
@@ -192,11 +192,11 @@
         <div class="tab-panel" data-tab-panel="disponibilidad" hidden>
           <section id="availability-panel" class="availability-panel" data-state="on">
             <div>
-              <p class="eyebrow">DISPONIBILIDAD</p>
-              <strong id="accepting-title">Recibiendo reservas</strong>
+              <p class="eyebrow">AVAILABILITY</p>
+              <strong id="accepting-title">Accepting bookings</strong>
               <p class="muted-text" id="accepting-text"></p>
             </div>
-            <button id="accepting-button" class="button button-secondary" type="button">Pausar reservas</button>
+            <button id="accepting-button" class="button button-secondary" type="button">Pause bookings</button>
           </section>
         </div>
 
@@ -205,18 +205,18 @@
           <section class="schedule-panel">
             <div class="panel-heading">
               <div class="heading-content">
-                <p class="eyebrow">HORARIOS</p>
-                <h2>Tu horario semanal<span>.</span></h2>
+                <p class="eyebrow">HOURS</p>
+                <h2>Your weekly schedule<span>.</span></h2>
               </div>
             </div>
             <div class="schedule-content">
               <p class="muted-text schedule-intro">
-                Define a qué horas atiendes cada día. Este horario se repite automáticamente todas las semanas;
-                desactiva un día si no trabajas en él.
+                Set the hours you work each day. This schedule repeats automatically every week;
+                turn a day off if you don't work it.
               </p>
               <div id="schedule-days" class="schedule-days"></div>
               <div class="schedule-actions">
-                <button id="schedule-save-button" class="button button-primary" type="button">Guardar horario</button>
+                <button id="schedule-save-button" class="button button-primary" type="button">Save schedule</button>
                 <p id="schedule-message" class="message" role="status" aria-live="polite"></p>
               </div>
             </div>
@@ -228,30 +228,30 @@
           <section id="earnings-section" class="earnings-panel" hidden>
             <div class="panel-heading">
               <div class="heading-content">
-                <p class="eyebrow">FINANZAS</p>
-                <h2>Mis Ganancias<span>.</span></h2>
+                <p class="eyebrow">FINANCE</p>
+                <h2>My Earnings<span>.</span></h2>
               </div>
               <div class="earnings-filters">
                 <select id="earnings-filter" class="filter-select">
-                  <option value="week">Esta semana</option>
-                  <option value="biweekly">Esta quincena</option>
-                  <option value="month" selected>Este mes</option>
-                  <option value="year">Este año</option>
+                  <option value="week">This week</option>
+                  <option value="biweekly">This half-month</option>
+                  <option value="month" selected>This month</option>
+                  <option value="year">This year</option>
                 </select>
               </div>
             </div>
             <div class="earnings-content">
               <div class="earnings-card">
-                <span class="earnings-label">Total Acumulado (Citas Completadas)</span>
-                <strong id="total-earnings">$ 0</strong>
+                <span class="earnings-label">Total (Completed Appointments)</span>
+                <strong id="total-earnings">$0</strong>
               </div>
               <div class="earnings-card">
-                <span class="earnings-label">Citas completadas</span>
+                <span class="earnings-label">Completed appointments</span>
                 <strong id="earnings-count">0</strong>
               </div>
               <div class="earnings-card">
-                <span class="earnings-label">Ticket promedio</span>
-                <strong id="earnings-avg">$ 0</strong>
+                <span class="earnings-label">Average ticket</span>
+                <strong id="earnings-avg">$0</strong>
               </div>
             </div>
             <ul id="earnings-services" class="earnings-services"></ul>
@@ -262,7 +262,7 @@
 
     <footer class="admin-footer">
       <p>NOIR<span>.</span> BARBER STUDIO</p>
-      <p>Administración privada</p>
+      <p>Private administration</p>
     </footer>
   </div>
 
