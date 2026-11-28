@@ -157,8 +157,13 @@ function clearCookieHeader() {
 // ---------- horarios: generación y choque de citas ----------
 
 function dayBoundsBogota(day) {
-  // day = "YYYY-MM-DD" -> límites del día en hora de Bogotá (UTC-5 fijo, sin horario de verano)
-  return [`${day}T00:00:00-05:00`, `${day}T23:59:59-05:00`];
+  // day = "YYYY-MM-DD" -> límites del día en hora de Bogotá (UTC-5 fijo, sin horario de verano),
+  // devueltos en UTC (mismo formato ISO con "Z" que se guarda en bookings.starts_at) para que
+  // la comparación de texto en SQL sea correcta. Devuelve null si el día no es válido.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return null;
+  const from = new Date(`${day}T00:00:00-05:00`), to = new Date(`${day}T23:59:59.999-05:00`);
+  if (isNaN(from.getTime()) || isNaN(to.getTime())) return null;
+  return [from.toISOString(), to.toISOString()];
 }
 
 // ---------- horario semanal de cada barbero (se reutiliza semana a semana) ----------
@@ -238,7 +243,9 @@ export async function onRequest(context) {
     if (method === "GET" && path === "slots") {
       const barber = url.searchParams.get("barber"), day = url.searchParams.get("day");
       if (!barber || !day) return bad("Missing barber or day");
-      const [from, to] = dayBoundsBogota(day);
+      const bounds = dayBoundsBogota(day);
+      if (!bounds) return bad("Invalid day");
+      const [from, to] = bounds;
       const r = await tursoOne(
         env,
         "SELECT starts_at, duration_min FROM bookings WHERE barber_id = ? AND status IN ('pending','approved') AND starts_at BETWEEN ? AND ?",
@@ -249,8 +256,12 @@ export async function onRequest(context) {
 
     if (method === "POST" && path === "bookings") {
       const b = await request.json().catch(() => ({}));
-      const { barber, service, start, name, phone } = b;
+      const { barber, start } = b;
+      const service = Number(b.service);
+      const name = String(b.name ?? "").trim(), phone = String(b.phone ?? "").trim();
       if (!barber || !service || !start || !name || !phone) return bad("Missing booking details");
+      if (name.length < 2 || name.length > 100) return bad("Invalid name");
+      if (!/^[+0-9 ().\-]{7,25}$/.test(phone)) return bad("Invalid phone number");
 
       const svcRes = await tursoOne(env, "SELECT * FROM services WHERE id = ? AND active = 1", [service]);
       const svc = svcRes.rows[0];
@@ -302,7 +313,7 @@ export async function onRequest(context) {
       const placeholders = ids.map(() => "?").join(",");
       const r = await tursoOne(
         env,
-        `SELECT b.id, b.status, b.starts_at, b.customer_name, s.name AS service_name, br.name AS barber_name
+        `SELECT b.id, b.status, b.starts_at, b.duration_min, b.customer_name, s.name AS service_name, br.name AS barber_name
          FROM bookings b JOIN services s ON s.id = b.service_id JOIN barbers br ON br.id = b.barber_id
          WHERE b.id IN (${placeholders}) ORDER BY b.starts_at DESC`,
         ids

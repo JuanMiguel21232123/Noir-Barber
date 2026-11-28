@@ -99,7 +99,7 @@ async function loadMine() {
         <span>${fmtDate(b.starts_at)} · ${fmtTime(b.starts_at)}</span>
       </div>
       <span class="my-status status-${esc(b.status)}">${esc(t("status_" + b.status))}</span>
-      ${upcoming ? calHtml(b.service_name, b.starts_at, b.duration_min) : ""}
+      ${upcoming ? calHtml(b.service_name, b.starts_at, b.duration_min || 30) : ""}
     </div>`;
   }).join("");
 }
@@ -179,6 +179,7 @@ form.addEventListener("submit", async (e) => {
     msg(t(data.status === "approved" ? "ok_auto" : "ok_manual"), "success");
     $("cal-link").innerHTML = calHtml(s.name, start, s.duration_min);
   } catch (err) {
+    console.error("Booking failed:", err.status, err.message);
     msg(err.message?.includes("taken") ? t("err_taken") : err.message?.includes("closed") ? t("err_closed") : t("err_generic"), "error");
     await loadSlots();
   }
